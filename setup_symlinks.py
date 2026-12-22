@@ -523,6 +523,8 @@ def rollback_agent(
     if system_existed_before and agent_backup.exists():
         copy_directory(agent_backup, mapping.system_path)
         print(f"Restored the original system directory from {agent_backup}")
+    elif system_existed_before and action in ("link_only", "adopt_repo"):
+        ensure_dir(mapping.system_path)  # it was empty, so there is no backup
 
     # Only remove repo content when we just created/imported it.
     # adopt_repo must never delete the repo — the repo contained pre-existing
@@ -607,6 +609,7 @@ def setup_agent(mapping: AgentMapping, root: Path) -> None:
 
         elif action == "link_only":
             ensure_dir(mapping.repo_path)
+            remove_path(mapping.system_path)
 
         elif action == "adopt_repo":
             remove_path(mapping.system_path)
